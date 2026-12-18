@@ -248,7 +248,7 @@ details p{color:var(--mute);margin:12px 0 0;max-width:46em}
 <label class="fld"><span>Teléfono o correo</span><input id="f-c" type="text" autocomplete="email"></label>
 <label class="fld"><span>Asunto</span><input id="f-t" type="text"></label>
 <label class="fld"><span>Mensaje</span><textarea id="f-m" rows="4"></textarea></label>
-<input id="f-h" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+<input id="f-h" type="text" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
 <button class="btn" id="send" type="button" style="cursor:pointer;font-family:inherit">Enviar mensaje</button>
 <p class="nt" id="f-s" role="status" aria-live="polite">Te responderemos lo antes posible.</p>
 </div>
@@ -257,15 +257,17 @@ details p{color:var(--mute);margin:12px 0 0;max-width:46em}
 </main>
 <footer><div class="wrap"><span>TECO Carpintería · Almàssera, València</span><span>Tecocarpinteria@gmail.com · +34 644 359 648</span></div></footer>
 <script>
-(function(){var b=document.getElementById('send'),st=document.getElementById('f-s'),M='Tecocarpinteria@gmail.com';function g(i){return document.getElementById(i).value.trim()}function msg(t,c){st.textContent=t;st.style.color=c||''}
+(function(){var b=document.getElementById('send'),st=document.getElementById('f-s'),M='Tecocarpinteria@gmail.com',K='6f1707ac-9a30-4b7e-8a80-cd05ecb0b7ba';function g(i){return document.getElementById(i).value.trim()}function msg(t,c){st.textContent=t;st.style.color=c||''}
 b.addEventListener('click',function(){var n=g('f-n'),c=g('f-c'),t=g('f-t'),m=g('f-m');
 if(!n||!c||!m){msg('Rellena nombre, contacto y mensaje.','#b3261e');return}
 if(g('f-h')){msg('Mensaje enviado. ¡Gracias!');return}
 b.disabled=true;b.textContent='Enviando…';msg('');
-fetch('https://formsubmit.co/ajax/'+M,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({Nombre:n,Contacto:c,Asunto:t||'(sin asunto)',Mensaje:m,_subject:'Web TECO: '+(t||'Consulta desde la web'),_template:'table',_captcha:'false'})})
-.then(function(r){return r.json().then(function(d){if(!r.ok||String(d.success)!=='true'){if(window.console)console.warn('FormSubmit',r.status,d);throw (d&&d.message)||0}})},function(){throw 0})
+var d={access_key:K,subject:'Web TECO: '+(t||'Consulta desde la web'),from_name:'Web TECO Carpintería',Nombre:n,Contacto:c,Asunto:t||'(sin asunto)',Mensaje:m,botcheck:false};
+if(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c))d.replyto=c;
+fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(d)})
+.then(function(r){return r.json().then(function(x){if(!r.ok||!x.success){if(window.console)console.warn('Web3Forms',r.status,x);throw 0}})})
 .then(function(){['f-n','f-c','f-t','f-m'].forEach(function(i){document.getElementById(i).value=''});msg('Mensaje enviado. ¡Gracias! Te responderemos pronto.','#2e7d32')})
-.catch(function(e){if(e&&/activ/i.test(e))msg('Formulario pendiente de activación: revisa el correo '+M+' y confirma el enlace de FormSubmit.','#b3261e');else msg('No se pudo enviar. Escríbenos a '+M+' o por WhatsApp.','#b3261e')})
+.catch(function(){msg('No se pudo enviar. Escríbenos a '+M+' o por WhatsApp.','#b3261e')})
 .then(function(){b.disabled=false;b.textContent='Enviar mensaje'})})})();
 </script>
 <script>

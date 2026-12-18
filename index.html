@@ -263,9 +263,9 @@ if(!n||!c||!m){msg('Rellena nombre, contacto y mensaje.','#b3261e');return}
 if(g('f-h')){msg('Mensaje enviado. ¡Gracias!');return}
 b.disabled=true;b.textContent='Enviando…';msg('');
 fetch('https://formsubmit.co/ajax/'+M,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({Nombre:n,Contacto:c,Asunto:t||'(sin asunto)',Mensaje:m,_subject:'Web TECO: '+(t||'Consulta desde la web'),_template:'table',_captcha:'false'})})
-.then(function(r){return r.json().then(function(d){if(!r.ok||String(d.success)!=='true')throw 0})})
+.then(function(r){return r.json().then(function(d){if(!r.ok||String(d.success)!=='true'){if(window.console)console.warn('FormSubmit',r.status,d);throw (d&&d.message)||0}})},function(){throw 0})
 .then(function(){['f-n','f-c','f-t','f-m'].forEach(function(i){document.getElementById(i).value=''});msg('Mensaje enviado. ¡Gracias! Te responderemos pronto.','#2e7d32')})
-.catch(function(){msg('No se pudo enviar. Escríbenos a '+M+' o por WhatsApp.','#b3261e')})
+.catch(function(e){if(e&&/activ/i.test(e))msg('Formulario pendiente de activación: revisa el correo '+M+' y confirma el enlace de FormSubmit.','#b3261e');else msg('No se pudo enviar. Escríbenos a '+M+' o por WhatsApp.','#b3261e')})
 .then(function(){b.disabled=false;b.textContent='Enviar mensaje'})})})();
 </script>
 <script>

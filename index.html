@@ -266,9 +266,9 @@ var d={access_key:K,subject:'Web TECO: '+(t||'Consulta desde la web'),from_name:
 if(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c))d.replyto=c;
 var f=new FormData();Object.keys(d).forEach(function(k){f.append(k,d[k])});
 fetch('https://api.web3forms.com/submit',{method:'POST',body:f})
-.then(function(r){return r.json().then(function(x){if(!r.ok||!x.success){if(window.console)console.warn('Web3Forms',r.status,x);throw 0}})})
+.then(function(r){return r.text().then(function(tx){var x={};try{x=JSON.parse(tx)}catch(e){}if(!r.ok||!x.success){if(window.console)console.warn('Web3Forms',r.status,tx);throw ('HTTP '+r.status+(x.message?': '+x.message:''))}})},function(e){throw ('Red: '+(e&&e.message||e))})
 .then(function(){['f-n','f-c','f-t','f-m'].forEach(function(i){document.getElementById(i).value=''});msg('Mensaje enviado. ¡Gracias! Te responderemos pronto.','#2e7d32')})
-.catch(function(){msg('No se pudo enviar. Escríbenos a '+M+' o por WhatsApp.','#b3261e')})
+.catch(function(e){msg('No se pudo enviar. Escríbenos a '+M+' o por WhatsApp.'+(e?' ('+e+')':''),'#b3261e')})
 .then(function(){b.disabled=false;b.textContent='Enviar mensaje'})})})();
 </script>
 <script>
